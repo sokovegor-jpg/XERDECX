@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<meta name="description" content="XERDECX — среда разработки со встроенным интеллектуальным помощником NEXUS AI.">
+<title>XERDECX — технологии без границ</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --bg:#090711;
+ --panel:#151020;
+ --purple:#a36aff;
+ --purple2:#702cff;
+ --pink:#d16cff;
+ --text:#f7f2ff;
+ --muted:#aaa0bd;
+ --border:rgba(177,123,255,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+ font-family:Manrope,Arial,sans-serif;
+ color:var(--text);
+ background:
+ radial-gradient(ellipse at 50% -15%,rgba(112,44,255,.24),transparent 43%),
+ radial-gradient(ellipse at 100% 55%,rgba(120,50,220,.08),transparent 35%),
+ var(--bg);
+ overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.container{width:min(1160px,calc(100% - 44px));margin:auto}
+.ambient{
+ position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at 15% 30%,rgba(128,65,255,.08),transparent 25%),
+ radial-gradient(circle at 85% 70%,rgba(196,74,255,.07),transparent 27%);
+}
+.grid-bg{
+ position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.1;
+ background-image:linear-gradient(rgba(180,130,255,.15) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(180,130,255,.15) 1px,transparent 1px);
+ background-size:65px 65px;
+ mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+
+/* HEADER */
+header{
+ position:fixed;top:0;left:0;width:100%;z-index:100;
+ background:rgba(9,7,17,.82);
+ backdrop-filter:blur(20px);
+ border-bottom:1px solid rgba(180,130,255,.1);
+}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:1.5px}
+.logo-symbol{
+ width:37px;height:37px;border-radius:12px;
+ background:linear-gradient(135deg,#bd83ff,#6825e9);
+ display:grid;place-items:center;
+ box-shadow:0 0 25px rgba(145,76,255,.45);
+}
+.nav-links{display:flex;gap:23px;align-items:center}
+.nav-links a{font-size:12px;color:var(--muted);transition:.25s}
+.nav-links a:hover{color:white}
+.nav-download{
+ padding:11px 17px;border-radius:11px;
+ background:linear-gradient(120deg,#9b5cff,#702cff);
+ font-size:12px;font-weight:800;
+ box-shadow:0 0 24px rgba(139,74,255,.25);
+}
+.menu-toggle{display:none;background:none;border:0;color:white;font-size:25px;cursor:pointer}
+
+/* BUTTONS */
+.primary,.secondary{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:15px 24px;border-radius:13px;font-weight:800;font-size:13px;
+ transition:.25s;
+}
+.primary{
+ color:white;background:linear-gradient(120deg,#a56aff,#702cff);
+ box-shadow:0 0 35px rgba(139,74,255,.28);
+}
+.primary:hover,.nav-download:hover{transform:translateY(-3px);box-shadow:0 8px 35px rgba(151,83,255,.5)}
+.secondary{border:1px solid var(--border);background:rgba(255,255,255,.025);color:#e7d9ff}
+.secondary:hover{border-color:#a66aff;background:rgba(150,90,255,.1)}
+.gradient{
+ background:linear-gradient(100deg,#fff 5%,#c99cff 45%,#8d4cff 85%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* HERO */
+.hero{min-height:790px;padding:165px 0 100px;display:flex;align-items:center;text-align:center}
+.hero-content{max-width:900px;margin:auto}
+.eyebrow{
+ display:inline-flex;align-items:center;gap:9px;
+ border:1px solid rgba(177,123,255,.27);
+ background:rgba(127,65,255,.09);
+ color:#d5b9ff;border-radius:30px;padding:9px 16px;
+ font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:29px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:#b77aff;box-shadow:0 0 12px #a66aff;animation:pulse 2s infinite}
+.hero h1{font-size:clamp(44px,8vw,83px);line-height:1.08;letter-spacing:-4px;font-weight:800}
+.hero p{max-width:650px;margin:26px auto 34px;color:var(--muted);font-size:16px;line-height:1.9}
+.hero-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.hero-note{font-size:10px;color:#786d8b;margin-top:22px;letter-spacing:1.5px}
+
+/* APP PREVIEW */
+.preview-wrap{margin:65px auto 0;max-width:850px;position:relative}
+.preview-glow{position:absolute;inset:20% 10%;background:#792cff;filter:blur(100px);opacity:.2;z-index:-1}
+.preview{
+ border:1px solid rgba(185,137,255,.25);border-radius:18px;overflow:hidden;
+ background:linear-gradient(145deg,rgba(28,19,45,.96),rgba(12,9,22,.98));
+ box-shadow:0 25px 100px rgba(0,0,0,.45),0 0 55px rgba(127,62,255,.12);
+ text-align:left;
+}
+.preview-top{height:43px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:7px}
+.circle{width:8px;height:8px;border-radius:50%;background:#7651a5}
+.preview-label{margin-left:10px;font-size:10px;color:#9485a9}
+.preview-body{display:grid;grid-template-columns:145px 1fr;min-height:220px}
+.preview-side{border-right:1px solid var(--border);padding:19px 13px}
+.side-line{height:8px;border-radius:8px;background:rgba(177,123,255,.16);margin:0 0 17px}
+.side-line.active{background:linear-gradient(90deg,#9b5cff,#702cff);width:85%}
+.side-line.short{width:55%}
+.preview-main{padding:25px}
+.preview-heading{font-size:15px;font-weight:800;margin-bottom:13px}
+.code-line{height:7px;border-radius:6px;background:rgba(181,141,255,.2);margin:12px 0}
+.code-line:nth-child(2){width:78%}
+.code-line:nth-child(3){width:60%;background:rgba(210,119,255,.24)}
+.code-line:nth-child(4){width:88%}
+.code-line:nth-child(5){width:45%}
+.preview-tag{display:inline-block;margin-top:20px;padding:7px 11px;border-radius:8px;background:rgba(139,76,255,.14);color:#cbaaff;font-size:10px}
+
+/* SECTIONS */
+section{padding:100px 0}
+.section-head{text-align:center;max-width:700px;margin:0 auto 52px}
+.kicker{font-size:10px;letter-spacing:2.5px;color:#b78aff;font-weight:800;text-transform:uppercase;margin-bottom:15px}
+.section-head h2{font-size:clamp(30px,5vw,47px);letter-spacing:-1.7px}
+.section-head p{color:var(--muted);line-height:1.9;margin-top:15px;font-size:13px}
+
+/* FEATURES */
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.feature{
+ padding:27px 23px;border:1px solid var(--border);
+ background:linear-gradient(145deg,rgba(29,20,45,.83),rgba(14,10,23,.9));
+ border-radius:17px;transition:.3s;min-height:215px;
+}
+.feature:hover{transform:translateY(-7px);border-color:rgba(177,123,255,.55);box-shadow:0 18px 45px rgba(86,39,153,.16)}
+.feature-icon{
+ width:45px;height:45px;border-radius:13px;display:grid;place-items:center;
+ font-size:21px;background:linear-gradient(135deg,rgba(170,110,255,.24),rgba(104,43,225,.12));
+ border:1px solid rgba(179,127,255,.2);margin-bottom:22px;
+}
+.feature h3{font-size:15px;margin-bottom:10px}
+.feature p{font-size:11px;line-height:1.9;color:var(--muted)}
+
+/* NEXUS */
+.nexus{
+ position:relative;overflow:hidden;border:1px solid rgba(177,123,255,.22);
+ border-radius:27px;
+ background:radial-gradient(ellipse at 85% 20%,rgba(130,58,255,.24),transparent 40%),linear-gradient(130deg,#171026,#0e0a19);
+ padding:62px;
+}
+.nexus::after{
+ content:"";position:absolute;width:310px;height:310px;right:5%;top:10%;
+ border-radius:50%;border:1px solid rgba(180,130,255,.13);
+ box-shadow:0 0 0 35px rgba(180,130,255,.025),0 0 0 75px rgba(180,130,255,.018);
+}
+.nexus-content{position:relative;z-index:2;max-width:640px}
+.nexus-logo{
+ width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:27px;
+ background:linear-gradient(135deg,#bd83ff,#702cff);
+ box-shadow:0 0 35px rgba(146,76,255,.45);margin-bottom:25px;
+}
+.nexus h2{font-size:clamp(35px,5vw,54px);letter-spacing:-2px}
+.nexus p{color:#b6a9c8;font-size:13px;line-height:1.95;margin:18px 0 27px}
+.nexus-points{display:flex;flex-wrap:wrap;gap:10px}
+.nexus-points span{padding:9px 13px;border:1px solid rgba(183,133,255,.2);background:rgba(150,90,255,.08);border-radius:9px;font-size:10px;color:#d7c3f6}
+
+/* BENEFITS */
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.benefit{padding:24px;border-radius:15px;border:1px solid var(--border);background:rgba(23,16,36,.66);display:flex;gap:17px}
+.benefit-icon{font-size:22px}
+.benefit h3{font-size:13px;margin-bottom:7px}
+.benefit p{font-size:11px;color:var(--muted);line-height:1.9}
+
+/* SECURITY */
+.security-box{
+ position:relative;overflow:hidden;padding:38px;
+ border:1px solid rgba(177,123,255,.23);border-radius:21px;
+ background:radial-gradient(ellipse at 100% 0%,rgba(130,58,255,.18),transparent 45%),linear-gradient(145deg,#191128,#100b1b);
+}
+.security-title{display:flex;align-items:center;gap:17px;margin-bottom:22px}
+.security-icon{
+ width:55px;height:55px;flex-shrink:0;display:grid;place-items:center;
+ border-radius:16px;font-size:25px;background:rgba(155,92,255,.17);
+ border:1px solid rgba(177,123,255,.25);
+}
+.security-box h3{font-size:21px;margin-bottom:10px}
+.security-box p{color:#b6a9c8;font-size:12px;line-height:1.95;margin-bottom:15px}
+.security-list{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:22px 0}
+.security-item{padding:18px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(177,123,255,.13)}
+.security-item strong{display:block;font-size:12px;margin-bottom:8px}
+.security-item span{color:#a99bb9;font-size:10px;line-height:1.8;display:block}
+.security-note{
+ padding:18px 20px;border-radius:12px;
+ background:rgba(145,81,255,.09);border:1px solid rgba(177,123,255,.17);
+ color:#d9c6f5;font-size:11px;line-height:1.9;
+}
+.security-note strong{color:white}
+.security-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.security-link{color:#c6a5ff;font-size:11px;text-decoration:underline;text-underline-offset:4px}
+
+/* DOWNLOAD */
+.download-box{
+ position:relative;text-align:center;overflow:hidden;padding:75px 30px;border-radius:25px;
+ border:1px solid rgba(183,130,255,.27);
+ background:radial-gradient(ellipse at 50% 120%,rgba(129,51,255,.32),transparent 55%),linear-gradient(145deg,#191128,#100b1b);
+}
+.download-box h2{font-size:clamp(32px,5vw,48px);letter-spacing:-1.5px}
+.download-box p{color:var(--muted);font-size:13px;margin:16px auto 27px;max-width:580px;line-height:1.9}
+.download-meta{font-size:10px;color:#9283a8;margin-top:17px}
+
+/* INSTALL */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.step{padding:23px;border:1px solid var(--border);border-radius:15px;background:rgba(20,14,32,.8)}
+.step-num{font-size:11px;color:#c39bff;font-weight:800;letter-spacing:2px;margin-bottom:17px}
+.step h3{font-size:13px;margin-bottom:9px}
+.step p{font-size:11px;line-height:1.9;color:var(--muted)}
+.step code{color:#d8baff;background:rgba(145,81,255,.13);padding:3px 6px;border-radius:5px;font-size:10px}
+
+/* ABOUT */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about h2{font-size:38px;letter-spacing:-1.5px;margin-bottom:18px}
+.about p{font-size:12px;line-height:2;color:var(--muted)}
+.about-card{padding:30px;border-radius:18px;border:1px solid var(--border);background:linear-gradient(145deg,rgba(35,23,54,.85),rgba(15,10,24,.9))}
+.about-card strong{display:block;font-size:22px;margin-bottom:9px}
+.about-card span{font-size:11px;color:var(--muted);line-height:1.9}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(177,123,255,.12);padding:30px 0}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+footer p{font-size:10px;color:#82768f}
+footer a{color:#c6a5ff;font-size:11px}
+
+/* ANIMATION */
+.reveal{opacity:0;transform:translateY(25px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+@media(max-width:950px){
+ .nav-links{gap:12px}
+ .nav-links a{font-size:10px}
+ .features{grid-template-columns:repeat(2,1fr)}
+ .steps{grid-template-columns:repeat(2,1fr)}
+ .nexus{padding:45px}
+}
+@media(max-width:700px){
+ .container{width:min(100% - 30px,1160px)}
+ .nav{height:67px}
+ .menu-toggle{display:block}
+ .nav-download{display:none}
+ .nav-links{
+  display:none;position:absolute;top:67px;left:0;width:100%;
+  padding:22px;background:rgba(12,8,21,.98);
+  border-bottom:1px solid var(--border);
+  flex-direction:column;align-items:stretch;gap:20px;
+ }
+ .nav-links.open{display:flex}
+ .nav-links a{font-size:13px}
+ .hero{min-height:auto;padding:140px 0 70px}
+ .hero h1{letter-spacing:-2px}
+ .hero p{font-size:13px}
+ section{padding:75px 0}
+ .preview-wrap{margin-top:42px}
+ .preview-body{grid-template-columns:85px 1fr;min-height:180px}
+ .preview-main{padding:18px}
+ .features,.benefits,.steps,.about{grid-template-columns:1fr}
+ .feature{min-height:0}
+ .nexus{padding:30px 23px}
+ .nexus::after{right:-190px;top:25%}
+ .security-box{padding:24px 19px}
+ .security-list{grid-template-columns:1fr}
+ .security-title{align-items:flex-start}
+ .security-box h3{font-size:17px}
+ .download-box{padding:55px 20px}
+ .about h2{font-size:32px}
+ .footer-inner{justify-content:center;text-align:center;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+ .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+
+<body>
+<div class="ambient"></div>
+<div class="grid-bg"></div>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="#home"><span class="logo-symbol">X</span>XERDECX</a>
+  <nav class="nav-links" id="navLinks">
+   <a href="#home">Главная</a>
+   <a href="#features">Возможности</a>
+   <a href="#nexus">NEXUS AI</a>
+   <a href="#security">Безопасность</a>
+   <a href="#download">Скачать</a>
+   <a href="#about">О проекте</a>
+  </nav>
+  <a class="nav-download" href="#download">Скачать ↗</a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button>
+ </div>
+</header>
+
+<main>
+
+<!-- ГЛАВНАЯ -->
+<section class="hero" id="home">
+ <div class="container hero-content">
+  <div class="eyebrow"><span class="dot"></span> СРЕДА РАЗРАБОТКИ НОВОГО ПОКОЛЕНИЯ</div>
+  <h1>Технологии.<br><span class="gradient">Без границ.</span></h1>
+  <p>
+   Добро пожаловать в XERDECX — пространство для разработки,
+   экспериментов и новых идей. Создавай, изучай и открывай
+   новые возможности вместе с NEXUS AI.
+  </p>
+  <div class="hero-actions">
+   <a class="primary" href="#download">↓ Скачать XERDECX</a>
+   <a class="secondary" href="#features">Изучить возможности</a>
+  </div>
+  <div class="hero-note">WINDOWS 10 / WINDOWS 11 · VERSION 49</div>
+
+  <div class="preview-wrap">
+   <div class="preview-glow"></div>
+   <div class="preview">
+    <div class="preview-top">
+     <span class="circle"></span><span class="circle"></span><span class="circle"></span>
+     <span class="preview-label">XERDECX — DEVELOPMENT ENVIRONMENT</span>
+    </div>
+    <div class="preview-body">
+     <div class="preview-side">
+      <div class="side-line active"></div><div class="side-line"></div>
+      <div class="side-line short"></div><div class="side-line"></div>
+      <div class="side-line short"></div>
+     </div>
+     <div class="preview-main">
+      <div class="preview-heading">Добро пожаловать в XERDECX</div>
+      <div class="code-line"></div><div class="code-line"></div>
+      <div class="code-line"></div><div class="code-line"></div>
+      <span class="preview-tag">✦ NEXUS AI</span>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ВОЗМОЖНОСТИ -->
+<section id="features">
+ <div class="container">
+  <div class="section-head reveal">
+   <div class="kicker">ВОЗМОЖНОСТИ</div>
+   <h2>Всё необходимое. <span class="gradient">В одном месте.</span></h2>
+   <p>XERDECX объединяет инструменты разработки и интеллектуальные функции в едином пространстве.</p>
+  </div>
+  <div class="features">
+   <article class="feature reveal">
+    <div class="feature-icon">⌨</div>
+    <h3>Редактор кода</h3>
+    <p>Рабочее пространство для написания и редактирования программного кода.</p>
+   </article>
+   <article class="feature reveal">
+    <div class="feature-icon">✧</div>
+    <h3>NEXUS AI</h3>
+    <p>Встроенный помощник для общения, программирования и обучения.</p>
+   </article>
+   <article class="feature reveal">
+    <div class="feature-icon">⚙</div>
+    <h3>Настройки</h3>
+    <p>Инструменты настройки программы и параметров рабочего окружения.</p>
+   </article>
+   <article class="feature reveal">
+    <div class="feature-icon">⌘</div>
+    <h3>Обучение</h3>
+    <p>Помощь в изучении программирования и разборе технических задач.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<!-- NEXUS AI -->
+<section id="nexus">
+ <div class="container">
+  <div class="nexus reveal">
+   <div class="nexus-content">
+    <div class="nexus-logo">✦</div>
+    <div class="kicker">ВСТРОЕННЫЙ ИНТЕЛЛЕКТ</div>
+    <h2>NEXUS <span class="gradient">AI</span></h2>
+    <p>
+     Твой интеллектуальный помощник внутри XERDECX.
+     Обсуждай идеи, задавай вопросы, разбирай ошибки,
+     получай помощь с кодом и используй специальные режимы работы.
+    </p>
+    <div class="nexus-points">
+     <span>✦ Общение на русском</span>
+     <span>⌘ Помощь с кодом</span>
+     <span>⚡ Анализ ошибок</span>
+     <span>◈ Стили общения</span>
+     <span>◇ Локальные модели Qwen</span>
+     <span>◎ Ollama</span>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ПРЕИМУЩЕСТВА -->
+<section>
+ <div class="container">
+  <div class="section-head reveal">
+   <div class="kicker">ПОДХОД XERDECX</div>
+   <h2>Больше контроля. <span class="gradient">Больше свободы.</span></h2>
+   <p>Продуманное пространство для повседневной работы и экспериментов.</p>
+  </div>
+  <div class="benefits">
+   <article class="benefit reveal">
+    <div class="benefit-icon">◈</div>
+    <div><h3>Единое пространство</h3><p>Инструменты и помощник собраны в одной программе.</p></div>
+   </article>
+   <article class="benefit reveal">
+    <div class="benefit-icon">✧</div>
+    <div><h3>Интеллектуальная помощь</h3><p>NEXUS AI помогает разбираться в задачах и искать решения.</p></div>
+   </article>
+   <article class="benefit reveal">
+    <div class="benefit-icon">⌘</div>
+    <div><h3>Для экспериментов</h3><p>Работай над собственными идеями и проектами.</p></div>
+   </article>
+   <article class="benefit reveal">
+    <div class="benefit-icon">⚡</div>
+    <div><h3>Windows 10 и 11</h3><p>Версия программы предназначена для Windows 10 и Windows 11.</p></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<!-- БЕЗОПАСНОСТЬ -->
+<section id="security">
+ <div class="container">
+  <div class="section-head reveal">
+   <div class="kicker">БЕЗОПАСНОСТЬ И ПРОЗРАЧНОСТЬ</div>
+   <h2>Антивирус предупреждает? <span class="gradient">Разберёмся.</span></h2>
+   <p>Объясняем, почему защитные программы иногда могут подозрительно реагировать на файлы приложений.</p>
+  </div>
+
+  <div class="security-box reveal">
+   <div class="security-title">
+    <div class="security-icon">🛡</div>
+    <div>
+     <div class="kicker">ВАЖНАЯ ИНФОРМАЦИЯ</div>
+     <h3>Предупреждение ещё не доказывает заражение</h3>
+    </div>
+   </div>
+
+   <p>
+    XERDECX — программный проект со встроенным помощником NEXUS AI.
+    Некоторые антивирусы могут помечать отдельные файлы или компоненты
+    приложения как подозрительные. Иногда это происходит из-за
+    эвристического анализа и особенностей устройства программы.
+   </p>
+
+   <p>
+    Важно понимать: само наличие искусственного интеллекта не делает
+    программу вирусом и не является достаточным объяснением обнаружения.
+    Для выяснения причины необходимо знать точное название угрозы,
+    проверяемый файл и результаты анализа.
+   </p>
+
+   <div class="security-list">
+    <div class="security-item">
+     <strong>✦ Искусственный интеллект</strong>
+     <span>NEXUS AI — интеллектуальный помощник. Само наличие ИИ не означает вредоносное поведение.</span>
+    </div>
+    <div class="security-item">
+     <strong>⌘ HTA и сценарии запуска</strong>
+     <span>Некоторые защитные системы внимательно проверяют HTA-файлы и исполняемые сценарии.</span>
+    </div>
+    <div class="security-item">
+     <strong>◈ Эвристический анализ</strong>
+     <span>Необычная структура файлов или поведение программы иногда приводят к ошибочным обнаружениям.</span>
+    </div>
+    <div class="security-item">
+     <strong>🛡 Отсутствие цифровой подписи</strong>
+     <span>Неподписанные приложения могут вызывать дополнительные предупреждения системы безопасности.</span>
+    </div>
+   </div>
+
+   <div class="security-note">
+    <strong>Важно!</strong> Мы не утверждаем, что любое предупреждение антивируса является ложным.
+    Не отключайте антивирус и не добавляйте программу в исключения только ради запуска.
+    Если обнаружена угроза, проверьте название обнаружения и конкретный файл.
+    Без независимой проверки нельзя гарантировать отсутствие вредоносного кода.
+   </div>
+
+   <div class="security-actions">
+    <a class="secondary" href="https://www.microsoft.com/ru-ru/windows/comprehensive-security" target="_blank" rel="noopener noreferrer">Безопасность Windows ↗</a>
+    <a class="security-link" href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer">Проверить файл через VirusTotal ↗</a>
+   </div>
+   <p style="margin-top:16px;font-size:10px">
+    Примечание: при загрузке файла на публичный сервис проверки его копия может стать доступна исследователям и другим пользователям сервиса. Не загружайте туда конфиденциальные файлы.
+   </p>
+  </div>
+ </div>
+</section>
+
+<!-- СКАЧИВАНИЕ -->
+<section id="download">
+ <div class="container">
+  <div class="download-box reveal">
+   <div class="kicker">ТВОЙ СЛЕДУЮЩИЙ ШАГ</div>
+   <h2>Готов открыть <span class="gradient">XERDECX?</span></h2>
+   <p>
+    Скачай архив программы, распакуй его и запусти приложение.
+    Перед запуском рекомендуется проверить загруженный файл средствами безопасности Windows.
+   </p>
+   <a class="primary" href="https://github.com/sokovegor-jpg/XERDECX/raw/refs/heads/main/XERDECX_Windows10_11_v49_Welcome_NEXUS_Training_Fix.1.zip">
+    ↓ Скачать для Windows
+   </a>
+   <div class="download-meta">XERDECX · WINDOWS 10 / 11 · VERSION 49</div>
+  </div>
+ </div>
+</section>
+
+<!-- УСТАНОВКА -->
+<section id="installation">
+ <div class="container">
+  <div class="section-head reveal">
+   <div class="kicker">БЫСТРЫЙ СТАРТ</div>
+   <h2>Установка за <span class="gradient">4 шага.</span></h2>
+   <p>После загрузки архива выполни несколько простых действий.</p>
+  </div>
+  <div class="steps">
+   <article class="step reveal">
+    <div class="step-num">ШАГ 01</div>
+    <h3>Скачай архив</h3>
+    <p>Нажми кнопку «Скачать для Windows» и дождись загрузки ZIP-файла.</p>
+   </article>
+   <article class="step reveal">
+    <div class="step-num">ШАГ 02</div>
+    <h3>Распакуй архив</h3>
+    <p>Нажми правой кнопкой мыши на архив и выбери «Извлечь всё».</p>
+   </article>
+   <article class="step reveal">
+    <div class="step-num">ШАГ 03</div>
+    <h3>Найди приложение</h3>
+    <p>Открой распакованную папку и найди файл <code>Phantom Studio.hta</code>.</p>
+   </article>
+   <article class="step reveal">
+    <div class="step-num">ШАГ 04</div>
+    <h3>Запусти XERDECX</h3>
+    <p>Дважды щёлкни по <code>Phantom Studio.hta</code>, чтобы запустить программу. Если Windows сообщает об угрозе, сначала проверь файл.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<!-- О ПРОЕКТЕ -->
+<section id="about">
+ <div class="container about">
+  <div class="reveal">
+   <div class="kicker">О ПРОЕКТЕ</div>
+   <h2>Это больше, чем <span class="gradient">программа.</span></h2>
+   <p>
+    XERDECX — проект, созданный вокруг идеи доступной разработки,
+    экспериментов и интеллектуальных технологий.
+    Его цель — объединить полезные инструменты и NEXUS AI
+    в одном удобном рабочем пространстве.
+   </p>
+  </div>
+  <div class="about-card reveal">
+   <strong><span class="gradient">XERDECX</span></strong>
+   <span>
+    Развивающийся программный проект для Windows.
+    Исследуй возможности, создавай собственные проекты
+    и открывай новые способы работы с технологиями.
+   </span>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <div class="container footer-inner">
+  <a class="logo" href="#home"><span class="logo-symbol">X</span>XERDECX</a>
+  <p>© 2026 XERDECX. Все права защищены.</p>
+  <a href="#home">Вернуться наверх ↑</a>
+ </div>
+</footer>
+
+<script>
+const menuToggle=document.getElementById('menuToggle');
+const navLinks=document.getElementById('navLinks');
+
+menuToggle.addEventListener('click',()=>{
+ navLinks.classList.toggle('open');
+ menuToggle.textContent=navLinks.classList.contains('open')?'✕':'☰';
+});
+
+navLinks.querySelectorAll('a').forEach(link=>{
+ link.addEventListener('click',()=>{
+  navLinks.classList.remove('open');
+  menuToggle.textContent='☰';
+ });
+});
+
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   entry.target.classList.add('visible');
+   observer.unobserve(entry.target);
+  }
+ });
+},{threshold:.12});
+
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
